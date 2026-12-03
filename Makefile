@@ -25,10 +25,12 @@ CPPOBJS         = wdt_ct/wdt_ct_oss.o \
                   wdt_ct/w8755_funcs.o \
                   wdt_ct/w8760_funcs.o \
                   wdt_ct/w8790_funcs.o \
+		  wdt_ct/w8730_funcs.o \
                   wdt_ct/wdt_dev_api.o \
                   wdt_ct/func_i2c.o \
                   wdt_ct/wif2_handler.o \
-                  wdt_ct/func_hidraw.o
+                  wdt_ct/func_hidraw.o \
+
 
 COBJS           = wdt_ct/hid_hidraw.o
 

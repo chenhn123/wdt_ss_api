@@ -25,7 +25,6 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <string.h>
-#include <time.h>
 #include <dirent.h>
 
 #include "wdt_dev_api.h"
@@ -33,6 +32,7 @@
 #include "w8755_funcs.h"
 #include "w8760_funcs.h"
 #include "w8790_funcs.h"
+#include "w8730_funcs.h"
 #include "wdt_ct.h"
 #include "wif2.h"
 #include "hidraw_api.h"
@@ -93,8 +93,16 @@ int wh_get_device_private_access_func(WDT_DEV* pdev,  FUNC_PTR_STRUCT_DEV_OPERAT
 		pFuncs->p_wh_send_commands = (LPFUNC_wh_send_commands)wh_w8790_dev_send_commands;
 		pFuncs->p_wh_flash_erase = (LPFUNC_wh_flash_erase)wh_w8790_dev_flash_erase;
 
-
 		return wh_w8790_dev_set_basic_op(pdev);
+	}
+
+	if (pdev->board_info.dev_type & FW_WDT8730) {
+		pFuncs->p_wh_flash_write_data = (LPFUNC_wh_flash_write_data)wh_w8730_dev_flash_write_data;
+		pFuncs->p_wh_flash_get_checksum = (LPFUNC_wh_flash_get_checksum)wh_w8730_dev_flash_get_checksum;
+		pFuncs->p_wh_send_commands = (LPFUNC_wh_send_commands)wh_w8730_dev_send_commands;
+		pFuncs->p_wh_flash_erase = (LPFUNC_wh_flash_erase)wh_w8730_dev_flash_erase;
+
+		return wh_w8730_dev_set_basic_op(pdev);
 	}
 
 
@@ -124,6 +132,12 @@ int wh_get_device_basic_access_func(WDT_DEV* pdev,  FUNC_PTR_STRUCT_DEV_BASIC*  
 	if (pdev->board_info.dev_type & FW_WDT8790) {
 		pFuncs->p_wh_get_feature = (LPFUNC_wh_get_feature) wh_w8790_dev_get_feature;
 		pFuncs->p_wh_set_feature = (LPFUNC_wh_set_feature) wh_w8790_dev_set_feature;
+		return 1;
+        }
+
+	if (pdev->board_info.dev_type & FW_WDT8730) {
+		pFuncs->p_wh_get_feature = (LPFUNC_wh_get_feature) wh_w8730_dev_get_feature;
+		pFuncs->p_wh_set_feature = (LPFUNC_wh_set_feature) wh_w8730_dev_set_feature;
 		return 1;
         }
 
@@ -157,7 +171,7 @@ int check_firmware_id(WDT_DEV *pdev, UINT32 fwid)
 	if ((fwid & 0xFF000000) == 0x51000000) {
                 if(pdev->pparam->argus & OPTION_INFO)
                         printf("It is SR3.0 !\n");
-                return FW_NOT_SUPPORT;
+                return FW_WDT8730;
 
         }
 

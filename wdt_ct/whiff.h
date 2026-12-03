@@ -119,6 +119,8 @@ typedef struct ChunkInfoEx{
 #define		FOURCC_ID_EXTB		0x45585442
 #define		FOURCC_ID_FRWD		0x44575246
 #define 	FOURCC_ID_CNFD		0x44464E43
+#define		FOURCC_ID_MPSC		0x4353504D
+
 
 
 #define		CHUNK_ID_FRMT		0x00
@@ -132,6 +134,8 @@ typedef struct ChunkInfoEx{
 #define		CHUNK_ID_EXTB		0x80
 #define 	CHUNK_ID_FRWD		0x200
 #define 	CHUNK_ID_CNFD		0x400
+#define		CHUNK_ID_MPSC		0x800
+
 
 
 

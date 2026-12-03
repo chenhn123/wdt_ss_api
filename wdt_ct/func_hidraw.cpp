@@ -38,6 +38,7 @@
 #include "w8755_funcs.h"
 #include "w8760_funcs.h"
 #include "w8790_funcs.h"
+#include "w8730_funcs.h"
 #include "wdt_ct.h"
 
 
@@ -45,8 +46,6 @@
 #define		MAX_DEV			16
 #define 	VID_WEIDA 		0x2575
 #define		VID_ADVANCED_SILICON	0x2619
-#define		VID_TPK			0x2149
-#define 	VID_SS			0x04E8
 
 static char		g_dev_path[24] = "/dev/hidraw";
 static int		g_dev_count = 0;
@@ -128,7 +127,7 @@ int  wh_hidraw_scan_device(WDT_DEV* pdev)
 		if (handle < 0) {
 			continue;
 		} else if (get_device_info(handle, &hidraw_info) > 0) {
-			if (hidraw_info.vendor == VID_WEIDA || hidraw_info.vendor == VID_TPK){
+			if (hidraw_info.vendor == VID_WEIDA ){
 				int res = ioctl(handle, HIDIOCGRAWPHYS(256), buf);
 				if (res < 0){
 					 perror("HIDIOCGRAWPHYS");
@@ -312,6 +311,18 @@ int wh_hidraw_prepare_data(WDT_DEV *pdev, BOARD_INFO* p_out_board_info)
 			ret = 1;
 		goto exit_prepare_data;
 	}
+	if(board_info.dev_type & FW_WDT8730) {
+		wh_w8730_parse_device_info(&board_info.dev_info.w8730_feature_devinfo, buf);
+
+		memcpy(&pdev->board_info.dev_info.w8730_feature_devinfo, &board_info.dev_info.w8730_feature_devinfo,
+			sizeof(W8730_DEV_INFO));
+		if (wh_w8730_prepare_data(pdev, &board_info))
+			ret = 1;
+		goto exit_prepare_data;
+
+
+	}
+
 
 
 
