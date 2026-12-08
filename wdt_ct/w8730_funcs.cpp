@@ -357,7 +357,7 @@ int wh_w8730_dev_set_n_check_device_mode(WDT_DEV* pdev, BYTE mode, int timeout_m
     int ret_mode = 1;
 
     // if device in isp mode, we don't check mode
-    if ((pdev->board_info.dev_type & FW_MAYBE_ISP) || (pdev->board_info.dev_type & FW_RECOVERY))
+    if (pdev->board_info.dev_type & FW_MAYBE_ISP) 
         return 1;
 
     if (timeout_ms)
@@ -1450,18 +1450,24 @@ int wh_w8730_dev_read_parameters_get_checksum(WDT_DEV* pdev, W8730_PARAMETER_INF
     W8730_FLASH_SECTION_HEADER extended_header = { 0, 0, 0, 0, 0 };
 
     UINT32 primary_parameter_size;
+    BYTE* primary_bin = NULL;
     ret = wh_w8730_dev_set_block_access(pdev, W8730_PrimaryParameter, 0, &primary_parameter_size);
     if (!ret) {
         return 0;
     }
 
+    if (primary_parameter_size == 0)
+    {
+        wh_printf("Primary parameter section is empty.\n");
+        return 0;
+    }
+
     if (primary_parameter_size != parameter_info.PrimarySize) {
-        printf("Invalid primary parameter. ({ %d })\n", primary_parameter_size);
+        wh_printf("Invalid primary parameter. ({ %d })\n", primary_parameter_size);
         ret = 0;
         return 0;
 
     }
-    BYTE* primary_bin;
 
     primary_bin = (BYTE*)calloc(primary_parameter_size, sizeof(BYTE));
     if (!primary_bin)
