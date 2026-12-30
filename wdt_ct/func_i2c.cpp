@@ -266,29 +266,30 @@ int wh_i2c_open_device(WDT_DEV* pdev)
 
 	if (!pdev)
 		return 0;
-	else 
-		fileno = open(pdev->dev_path, O_RDWR);
 
+	pdev->dev_handle = 0;
 
-	if (fileno >= 0) {
-		if (ioctl(fileno, I2C_FUNCS, &funcs) < 0) {
-			wh_printf("Can't get the i2c funcs !\n");
-			wh_printf("strerror(errno): %s\n", strerror(errno));
-			close(fileno);
-			fileno = 0;
-		}
-
-		if (!(funcs & I2C_FUNC_I2C)) {
-			wh_printf("Oops, no I2C function support !\n");
-			close(fileno);
-			fileno = 0;
-		}
-
-		pdev->dev_handle = (WH_HANDLE) fileno;
-	} else
+	fileno = open(pdev->dev_path, O_RDWR);
+	if (fileno < 0) {
 		printf("Can't open device %s\n", pdev->dev_path);
+		return 0;
+	}
 
-	return (fileno >= 0);
+	if (ioctl(fileno, I2C_FUNCS, &funcs) < 0) {
+		printf("Can't get the i2c funcs of %s: %s\n", pdev->dev_path, strerror(errno));
+		close(fileno);
+		return 0;
+	}
+
+	if (!(funcs & I2C_FUNC_I2C)) {
+		printf("No I2C function support on %s\n", pdev->dev_path);
+		close(fileno);
+		return 0;
+	}
+
+	pdev->dev_handle = (WH_HANDLE) fileno;
+
+	return 1;
 }
 
 int wh_i2c_close_device(WDT_DEV* pdev)

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix possible crash on memory allocation failure and on NULL argument of wdt_ss_get_boot_mode
 - Fix possible double free of firmware file data
 - Fix option -d swallowing the next argument
+- Fix stdin being closed when the i2c device can not be opened as an i2c-dev
 - Fix link error of Makefile.lib (missing w8730_funcs.o)
 - Fix warnings reported by Clang Static Analyzer
 
