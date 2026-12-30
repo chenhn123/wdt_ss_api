@@ -317,6 +317,12 @@ int close_wif(WDT_DEV *pdev)
 	return 1;
 }
 
+void close_device(WDT_DEV *pdev)
+{
+	if (pdev)
+		pdev->funcs_device.p_wh_close_device(pdev);
+}
+
 int init_n_scan_device(WDT_DEV *pdev, EXEC_PARAM *pparam, unsigned int flag)
 {
 	WDT_DEVICE_INFO	wdtDevInfo;
@@ -391,24 +397,17 @@ int init_n_scan_device(WDT_DEV *pdev, EXEC_PARAM *pparam, unsigned int flag)
 			
 			if (!pdev->func_wh_get_device_private_access_func(pdev, &pdev->funcs_device_private)) {
 				wh_printf("Get device private funcs error\n");
+				close_device(pdev);
 				return 0;		
 			}
 			return 1;
 		}else
 			wh_printf("Get system info error\n");
+
+		close_device(pdev);
 	}
 	return 0;
 }
-
-void close_device(WDT_DEV *pdev)
-{
-	if (pdev)
-		pdev->funcs_device.p_wh_close_device(pdev);
-}
-
-
-
-
 
 int program_one_chunk(WDT_DEV *pdev, const char *chunk_name, UINT32 chunk_id, UINT32 option, CHUNK_INFO_EX *pinfo)
 {
@@ -456,6 +455,12 @@ int image_file_check(WDT_DEV *pdev, EXEC_PARAM *pparam)
 
 	if (pdev->board_info.dev_type & (FW_WDT8790)) {
 		return check_fw_by_wif2(pdev, (char*)pparam->image_file);
+	}
+
+	if (!pdev->funcs_device_private.p_wh_verify_chunk) {
+		printf("Firmware verification is not supported on this device\n");
+		close_device(pdev);
+		return 0;
 	}
 
 	if (!load_wif(pdev, (char*)pparam->image_file)){
@@ -573,7 +578,15 @@ int image_file_burn_data_verify(WDT_DEV *pdev, EXEC_PARAM *pparam)
         }
 
 	if (pdev->board_info.dev_type & FW_WDT8790) {
-		return update_fw_by_wif2(pdev, (char*)pparam->image_file);
+		err = update_fw_by_wif2(pdev, (char*)pparam->image_file);
+		close_device(pdev);
+		return err;
+	}
+
+	if (!pdev->funcs_device_private.p_wh_program_chunk) {
+		printf("Firmware update is not supported on this device\n");
+		close_device(pdev);
+		return 0;
 	}
 
 
@@ -787,6 +800,7 @@ int device_reset(WDT_DEV *pdev, EXEC_PARAM *pparam)
 	printf("Reset device ... \n");
 
 	wh_sleep(2000);
+	close_device(pdev);
 	return 1;
 }
 
@@ -1072,6 +1086,7 @@ WH_HANDLE wh_open_whiff_file(char* path)
 	}
 
 failed:
+	fclose(pfile);
 	printf("open wif file fail \n");
 	wh_close_whiff_file((WH_HANDLE) pcur_wif);
 		

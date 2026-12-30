@@ -62,6 +62,9 @@ int get_wif2(char *path, WIF_FILE2 *out_pcur_wif)
 	FILE *pfile = NULL;
 	int ret = 1;
 
+	/* free_wif2() is also called if the file can't be opened */
+	memset(out_pcur_wif, 0, sizeof(WIF_FILE2));
+
 	pfile = fopen(path, "rb");
 	if (!pfile){
 		printf("Failed to read file: %s\n", path);

@@ -280,6 +280,7 @@ int wh_i2c_close_device(WDT_DEV* pdev)
 {
 	if (pdev && pdev->dev_handle) {
 		close((long) pdev->dev_handle);
+		pdev->dev_handle = 0;
 		return 1;
 	}
 

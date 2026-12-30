@@ -87,17 +87,13 @@ int get_device_info(int handle, struct hidraw_devinfo *pinfo)
 	memset(pinfo, 0, sizeof(struct hidraw_devinfo));
 
 	rc = ioctl(handle, HIDIOCGRAWINFO, pinfo);
+	/* the handle is closed by the caller */
 	if (rc < 0)
-		goto error;
+		return rc;
 
 	wh_printf("vendor: %04x, bustype: 0x%x\n", pinfo->vendor, pinfo->bustype);
 
 	return 1;
-
-error:
-	close(handle);
-	
-	return rc;
 }
 
 
@@ -112,6 +108,11 @@ int  wh_hidraw_scan_device(WDT_DEV* pdev)
 
 
 	memset(g_dev_info, 0, sizeof(WDT_DEVICE_INFO)*MAX_DEV);
+
+	if (!d) {
+		perror("opendir /dev");
+		return 0;
+	}
 
 	char buf[256] ;
 	memset(buf, 0x0, sizeof(buf));
@@ -161,13 +162,16 @@ int  wh_hidraw_scan_device(WDT_DEV* pdev)
 			        printf("path%d=%s\n", g_cur_dev_index, g_dev_path);
 				g_dev_count ++;
 
-			}
+			} else
+				close(handle);
 		} else {
 			close(handle);
 			continue;
 		}
                		
 	}
+
+	closedir(d);
 
 	return g_dev_count;
 	
@@ -227,6 +231,7 @@ int wh_hidraw_close_device(WDT_DEV* pdev)
 {
 	if (pdev && pdev->dev_handle) {
 		hidraw_close((hidraw_device *) pdev->dev_handle);
+		pdev->dev_handle = 0;
 		hidraw_exit();
 		return 1;
 	}

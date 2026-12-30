@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix possible double free of firmware file data
 - Fix option -d swallowing the next argument
 - Fix stdin being closed when the i2c device can not be opened as an i2c-dev
+- Fix crash when updating or verifying firmware on w8730, which is not supported yet
+- Fix possible crash on w8790 if the firmware file can not be opened
+- Fix file descriptor leaks when scanning, resetting, updating (w8790) or failing to access the device
 - Fix link error of Makefile.lib (missing w8730_funcs.o)
 - Fix warnings reported by Clang Static Analyzer
 
