@@ -53,6 +53,7 @@
 
 
 #define     DEFAULT_I2C_ADDR        0x2c
+#define     SECOND_I2C_ADDR         0x3c
 /* i2c-hid driver for weida's controller */
 #define     ACPI_NAME_HID       "i2c-WDHT"
 
@@ -179,8 +180,8 @@ inline BYTE get_i2c_address_map(const char* generic_hid_name){
             { "WDHT1F04", DEFAULT_I2C_ADDR },
             { "WDHT2001", DEFAULT_I2C_ADDR },
             { "WDHT2002", DEFAULT_I2C_ADDR },
-            { "WDHT2601", 0x3c },
-            { "WDHT2602", 0x3c },
+            { "WDHT2601", SECOND_I2C_ADDR },
+            { "WDHT2602", SECOND_I2C_ADDR },
        };
        for(size_t i =0;i< (sizeof (address_map) / sizeof (address_map[0]));i++){
            if(strncmp(generic_hid_name, address_map[i].generic_hid, 8) == 0 ){

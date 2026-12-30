@@ -11,11 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add support w8730 (device info and reset only)
 - Add option -i to wdt_ct_oss to select the interface (hidraw or i2c)
 - Add API:wdt_ss_set_interface
+- Add option -a to wdt_ct_oss and API:wdt_ss_set_i2c_device to select the i2c device by the slave address
 - Add support weida_ts and wdt_ts_i2c drivers in the i2c device scan
 - Add option -l to the help message
 
 ### Changed
 - Don't access the default i2c bus if no i2c device is found
+- Prefer devices with weida's driver or ACPI name to those of the generic i2c-hid drivers
+- Stop if multiple i2c devices are found, or the i2c device doesn't respond
 
 ### Fixed
 - Fix wrong platform name shown in the device info of non-w8760 devices

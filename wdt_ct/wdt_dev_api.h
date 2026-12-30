@@ -123,6 +123,7 @@ typedef	struct ExecParam
 	UINT32		options;
 	char		*image_file;
 	char		dev_path[64];
+	UINT32		i2c_address;	/* 0: decided by scan */
 } EXEC_PARAM ;
 
 typedef enum tagDevState
@@ -172,6 +173,7 @@ int		wh_get_device_private_access_func(WDT_DEV *pdev, FUNC_PTR_STRUCT_DEV_OPERAT
 int		wh_get_device_basic_access_func(WDT_DEV *pdev, FUNC_PTR_STRUCT_DEV_BASIC *pFuncs );
 
 int		wh_i2c_scan_device(WDT_DEV *pdev);
+int		wh_i2c_select_address(WDT_DEV *pdev, const char *path);
 int		wh_i2c_get_device(WDT_DEV *pdev, WDT_DEVICE_INFO *pDevInfo, int flag);
 int 		wh_i2c_open_device(WDT_DEV *pdev);
 int		wh_i2c_close_device(WDT_DEV *pdev);

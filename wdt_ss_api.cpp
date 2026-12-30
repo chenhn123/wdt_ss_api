@@ -48,6 +48,12 @@ int wdt_ss_set_interface(int intf)
 }
 
 
+int wdt_ss_set_i2c_device(const char* path, unsigned int address)
+{
+	return set_i2c_device_internal(path, address) ? 0 : 1;
+}
+
+
 int wdt_ss_update_firmware(char* path)
 {
 	int ret = update_firmware_internal(path);

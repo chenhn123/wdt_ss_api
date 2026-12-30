@@ -58,6 +58,17 @@ __attribute__((visibility("default")))
 int wdt_ss_set_interface(int intf);
 
 /**
+ * \brief        Selects the I2C device if there is more than one on the system.
+ * \details      The setting is process-wide and only used with WDT_SS_INTERFACE_I2C.
+ *               API calls fail if multiple devices match the setting.
+ * \param path   The i2c-dev path, ex: "/dev/i2c-7". NULL to scan all of the buses.
+ * \param address The 7-bit slave address, ex: 0x2c. 0 to use the address found by the scan.
+ * \return       Zero on success, non-zero if the path or the address is invalid.
+ */
+__attribute__((visibility("default")))
+int wdt_ss_set_i2c_device(const char* path, unsigned int address);
+
+/**
  * \brief        Updates the Wedia Touch controller firmware.
  * \details      This function loads the firmware binary from the specified file path and
  *               updates the firmware. It performs validation of the firmware and applies

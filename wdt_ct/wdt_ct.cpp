@@ -30,6 +30,8 @@
 
 static int g_show_extra_info = 0;
 static UINT32 g_interface_num = INTERFACE_HIDRAW;
+static char g_i2c_path[64];
+static UINT32 g_i2c_address = 0;
 
 int set_interface_internal(int interface_num)
 {
@@ -38,6 +40,29 @@ int set_interface_internal(int interface_num)
 
 	g_interface_num = interface_num;
 	return 1;
+}
+
+int set_i2c_device_internal(const char *path, unsigned int address)
+{
+	if (path && strlen(path) >= sizeof(g_i2c_path))
+		return 0;
+
+	if (address && (address < 0x03 || address > 0x77))
+		return 0;
+
+	strcpy(g_i2c_path, path ? path : "");
+	g_i2c_address = address;
+	return 1;
+}
+
+static void set_exec_param_interface(EXEC_PARAM *pparam)
+{
+	pparam->interface_num = g_interface_num;
+
+	if (g_interface_num == INTERFACE_I2C) {
+		strcpy(pparam->dev_path, g_i2c_path);
+		pparam->i2c_address = g_i2c_address;
+	}
 }
 
 
@@ -108,7 +133,7 @@ int update_firmware_internal(char* path)
 	
 	memset((void*) &exec_param, 0, sizeof(EXEC_PARAM));
 
-	exec_param.interface_num = g_interface_num;
+	set_exec_param_interface(&exec_param);
 	exec_param.argus |= OPTION_UPDATE;
 	exec_param.image_file = path;
 
@@ -149,7 +174,7 @@ int verify_firmware_internal(char* path)
 	
 	memset((void*) &exec_param, 0, sizeof(EXEC_PARAM));
 
-	exec_param.interface_num = g_interface_num;
+	set_exec_param_interface(&exec_param);
 	exec_param.argus |= OPTION_VERIFY;
 
 	exec_param.image_file = path;
@@ -188,7 +213,7 @@ int get_device_name_internal(char *name, size_t max_len)
 	int (*LPFUNC_execution)(WDT_DEV*, EXEC_PARAM*);
 
 	memset((void*) &exec_param, 0, sizeof(EXEC_PARAM));
-	exec_param.interface_num = g_interface_num;
+	set_exec_param_interface(&exec_param);
 	exec_param.argus |= OPTION_INFO;
 
 
@@ -234,7 +259,7 @@ int get_current_firmware_version_internal(unsigned int *version)
 	int (*LPFUNC_execution)(WDT_DEV*, EXEC_PARAM*);
 
 	memset((void*) &exec_param, 0, sizeof(EXEC_PARAM));
-	exec_param.interface_num = g_interface_num;
+	set_exec_param_interface(&exec_param);
 	exec_param.argus |= OPTION_INFO;
 
 
@@ -278,7 +303,7 @@ int get_vid_pid_internal(unsigned int *vid, unsigned int *pid)
 	int (*LPFUNC_execution)(WDT_DEV*, EXEC_PARAM*);
 
 	memset((void*) &exec_param, 0, sizeof(EXEC_PARAM));
-	exec_param.interface_num = g_interface_num;
+	set_exec_param_interface(&exec_param);
 	exec_param.argus |= OPTION_INFO;
 
 
@@ -326,7 +351,7 @@ int get_hardware_id_internal(unsigned int *hw_id)
 	int (*LPFUNC_execution)(WDT_DEV*, EXEC_PARAM*);
 
 	memset((void*) &exec_param, 0, sizeof(EXEC_PARAM));
-	exec_param.interface_num = g_interface_num;
+	set_exec_param_interface(&exec_param);
 	exec_param.argus |= OPTION_INFO;
 
 
@@ -371,7 +396,7 @@ int get_device_info_internal(unsigned int *vid, unsigned int *pid, unsigned int 
 	int (*LPFUNC_execution)(WDT_DEV*, EXEC_PARAM*);
 
 	memset((void*) &exec_param, 0, sizeof(EXEC_PARAM));
-	exec_param.interface_num = g_interface_num;
+	set_exec_param_interface(&exec_param);
 	exec_param.argus |= OPTION_INFO;
 
 
@@ -421,7 +446,7 @@ int get_boot_mode_internal(unsigned int *mode)
 	int (*LPFUNC_execution)(WDT_DEV*, EXEC_PARAM*);
 
 	memset((void*) &exec_param, 0, sizeof(EXEC_PARAM));
-	exec_param.interface_num = g_interface_num;
+	set_exec_param_interface(&exec_param);
 	exec_param.argus |= OPTION_INFO;
 
 	if (mode == NULL) {
