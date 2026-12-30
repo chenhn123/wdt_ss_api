@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
+### Added
+- Add option -i to wdt_ct_oss to select the interface (hidraw or i2c)
+- Add API:wdt_ss_set_interface
+- Add support w8730 over i2c
+- Add support weida_ts and wdt_ts_i2c drivers in the i2c device scan
+### Changed
+- Don't access the default i2c bus if no i2c device is found
+### Fixed
+- Fix link error of Makefile.lib (missing w8730_funcs.o)
+- Fix option -d swallowing the next argument
 
 ## [1.0.9] - 2026-02-03
 ### Added

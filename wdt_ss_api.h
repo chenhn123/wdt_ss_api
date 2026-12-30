@@ -28,6 +28,10 @@
 #define WDT_SS_API_VERSION \
     ((WDT_SS_API_VERSION_MAJOR << 16) | (WDT_SS_API_VERSION_MINOR << 8) | WDT_SS_API_VERSION_PATCH)
 
+/* interfaces for wdt_ss_set_interface() */
+#define WDT_SS_INTERFACE_HIDRAW 0
+#define WDT_SS_INTERFACE_I2C    1
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -41,6 +45,17 @@ extern "C" {
  */
 __attribute__((visibility("default")))
 int wdt_ss_get_api_version(void);
+
+/**
+ * \brief        Selects the interface used to access the Wedia Touch controller.
+ * \details      The setting is process-wide and applies to all subsequent API calls.
+ *               WDT_SS_INTERFACE_HIDRAW is used if this function is never called.
+ *               WDT_SS_INTERFACE_I2C requires the i2c-dev kernel module (/dev/i2c-N).
+ * \param intf   WDT_SS_INTERFACE_HIDRAW or WDT_SS_INTERFACE_I2C.
+ * \return       Zero on success, non-zero if the interface is not supported.
+ */
+__attribute__((visibility("default")))
+int wdt_ss_set_interface(int intf);
 
 /**
  * \brief        Updates the Wedia Touch controller firmware.

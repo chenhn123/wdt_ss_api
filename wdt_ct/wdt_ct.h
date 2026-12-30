@@ -45,6 +45,7 @@ void 		wh_sleep(int ms);
 void 		wh_udelay(int us);
 unsigned long 	get_current_ms();
 
+int set_interface_internal(int interface_num);
 int update_firmware_internal(char *path);
 int verify_firmware_internal(char *path);
 int get_vid_pid_internal(unsigned int *vid, unsigned int *pid);

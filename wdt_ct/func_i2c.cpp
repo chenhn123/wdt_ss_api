@@ -30,6 +30,7 @@
 #include "w8755_funcs.h"
 #include "w8760_funcs.h"
 #include "w8790_funcs.h"
+#include "w8730_funcs.h"
 
 #define		I2C_HID_OPCODE_GET_REPORT	0x02
 #define		I2C_HID_OPCODE_SET_REPORT	0x03
@@ -42,21 +43,32 @@ int wh_i2c_scan_driver_path(WDT_DEV* pdev, int *adaptor_no)
 	DIR *d;
 	struct dirent *dir = NULL;
 	int found = 0;
-	int dev_addr = 0;
+	int bus_no = 0;
+	unsigned int dev_addr = 0;
 
-	/* weida driver path in sysfs */
-	char dev_sysfs_path[] = "/sys/bus/i2c/drivers/wdt87xx_i2c";
+	/* weida driver paths in sysfs */
+	static const char * const dev_sysfs_path[] = {
+		"/sys/bus/i2c/drivers/wdt87xx_i2c",
+		"/sys/bus/i2c/drivers/wdt_ts_i2c",
+		"/sys/bus/i2c/drivers/weida_ts",
+	};
 
-	d = opendir(dev_sysfs_path);	
-	if (d) {
+	for (size_t i = 0; !found && i < sizeof(dev_sysfs_path) / sizeof(dev_sysfs_path[0]); i++) {
+		d = opendir(dev_sysfs_path[i]);
+		if (!d)
+			continue;
+
 		if (pdev->pparam->argus & OPTION_INFO)
-			printf("Scan I2C device in driver path...\n");
+			printf("Scan I2C device in driver path: %s\n", dev_sysfs_path[i]);
+
 		while ((dir = readdir(d)) != NULL) {
-			sscanf(dir->d_name, "%d-%x", adaptor_no, &dev_addr);
-			if (dev_addr == DEFAULT_I2C_ADDR) {
+			/* bound devices are named as "<bus>-<addr>", ex: 2-002c */
+			if (sscanf(dir->d_name, "%d-%x", &bus_no, &dev_addr) == 2) {
+				/* only weida's devices are bound to these drivers, use the actual address */
+				*adaptor_no = bus_no;
+				pdev->board_info.i2c_address = (BYTE) dev_addr;
 				found = 1;
-				pdev->board_info.i2c_address = DEFAULT_I2C_ADDR;
-				break;	
+				break;
 			}
 		}
 		closedir(d);
@@ -201,8 +213,6 @@ int wh_i2c_scan_device(WDT_DEV* pdev)
 	if (!pdev)
 		return 0;
 
-	strcpy(g_dev_path, "/dev/i2c-2");
-
 	pdev->dev_state = DS_ENUM;
 
 	found = wh_i2c_scan_adaptor_path(pdev, &adaptor_no);
@@ -216,10 +226,13 @@ int wh_i2c_scan_device(WDT_DEV* pdev)
 	if(!found)
 	        found = wh_i2c_scan_driver_path(pdev, &adaptor_no);
 
-	if (!found)
-		printf("Use the default i2c-dev: %s\n", g_dev_path);
-	else
-		sprintf(g_dev_path, "/dev/i2c-%d", adaptor_no);
+	/* the i2c address is unknown if not found, so don't access the bus */
+	if (!found) {
+		printf("No I2C device found, use -l to specify the i2c-dev path\n");
+		return 0;
+	}
+
+	sprintf(g_dev_path, "/dev/i2c-%d", adaptor_no);
 
 	file_no = open(g_dev_path, O_RDWR);
 
@@ -412,6 +425,18 @@ int wh_i2c_prepare_data(WDT_DEV *pdev, BOARD_INFO* pboard_info)
 	}
 
 
+
+	if (board_info.dev_type & FW_WDT8730) {
+		wh_w8730_parse_device_info(&board_info.dev_info.w8730_feature_devinfo, buf);
+
+		memcpy(&pdev->board_info.dev_info.w8730_feature_devinfo, &board_info.dev_info.w8730_feature_devinfo,
+			sizeof(W8730_DEV_INFO));
+		if (!wh_w8730_prepare_data(pdev, &board_info))
+			return 0;
+
+		memcpy(pboard_info, &board_info, sizeof(BOARD_INFO));
+		return 1;
+	}
 
 	if (board_info.dev_type & (FW_WDT8760_2 | FW_WDT8760_2_ISP)) {
 		wh_w8760_get_feature_devinfo(&board_info.dev_info.w8760_feature_devinfo, buf);	

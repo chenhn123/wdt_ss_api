@@ -29,6 +29,25 @@ int wdt_ss_get_api_version(void)
 }
 
 
+int wdt_ss_set_interface(int intf)
+{
+	int interface_num;
+
+	switch (intf) {
+	case WDT_SS_INTERFACE_HIDRAW:
+		interface_num = INTERFACE_HIDRAW;
+		break;
+	case WDT_SS_INTERFACE_I2C:
+		interface_num = INTERFACE_I2C;
+		break;
+	default:
+		return 1;
+	}
+
+	return set_interface_internal(interface_num) ? 0 : 1;
+}
+
+
 int wdt_ss_update_firmware(char* path)
 {
 	int ret = update_firmware_internal(path);
