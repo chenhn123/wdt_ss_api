@@ -5,8 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
+
+## [1.0.10] - 2026-12-30
 ### Added
-- Add support w8730
+- Add support w8730 (device info and reset only)
 - Add option -i to wdt_ct_oss to select the interface (hidraw or i2c)
 - Add API:wdt_ss_set_interface
 - Add support weida_ts and wdt_ts_i2c drivers in the i2c device scan
