@@ -6,15 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Add support w8730
 - Add option -i to wdt_ct_oss to select the interface (hidraw or i2c)
 - Add API:wdt_ss_set_interface
-- Add support w8730 over i2c
 - Add support weida_ts and wdt_ts_i2c drivers in the i2c device scan
+- Add option -l to the help message
+
 ### Changed
 - Don't access the default i2c bus if no i2c device is found
+
 ### Fixed
-- Fix link error of Makefile.lib (missing w8730_funcs.o)
+- Fix wrong platform name shown in the device info of non-w8760 devices
+- Fix handling of an empty parameter section (w8790)
+- Fix unchecked results of flash erase (w8790) and checksum read (w8755, w8760, w8790) when updating firmware
+- Fix possible crash on memory allocation failure and on NULL argument of wdt_ss_get_boot_mode
+- Fix possible double free of firmware file data
 - Fix option -d swallowing the next argument
+- Fix link error of Makefile.lib (missing w8730_funcs.o)
+- Fix warnings reported by Clang Static Analyzer
 
 ## [1.0.9] - 2026-02-03
 ### Added
