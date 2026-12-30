@@ -29,9 +29,9 @@
 #include "wdt_ct.h"
 
 #define		TOOL_TITLE_STR			"wdt_ct_oss"
-#define		TOOL_VERSION_STR		"1.0.9"
+#define		TOOL_VERSION_STR		"1.0.10"
 
-#define WDT_UTIL_GETOPTS	"hrv:d:si:j:l:"
+#define WDT_UTIL_GETOPTS	"hrv:dsi:j:l:a:"
 
 static struct option long_options[] = {
 	{"help", 0, NULL, 'h'},
@@ -42,6 +42,7 @@ static struct option long_options[] = {
 	{"intf", 1, NULL, 'i'},
         {"reset", 0, NULL, 'r'},
 	{"dev_path", 1, NULL, 'l'},
+	{"addr", 1, NULL, 'a'},
 	{0, 0, 0, 0},
 };
 
@@ -64,7 +65,9 @@ void print_help(const char *prog_name)
 	printf("  -s, --info      Show device information\n");
 	printf("  -j, --verify    Verify device checksum with firmware\n");
 	printf("  -r, --reset     Reset the connected device\n");
+	printf("  -i INTF, --intf=INTF\tSelect the interface: hidraw (default) or i2c\n");
 	printf("  -l DEV, --dev_path=DEV\tDesignate a device path(location)\n");
+	printf("  -a ADDR, --addr=ADDR\tDesignate an i2c slave address in hex, ex: 0x2c (i2c only)\n");
 }
 
 void wh_printf(const char *fmt, ...)
@@ -127,7 +130,7 @@ int parse_args(int argc, char* argv[], EXEC_PARAM* pparam)
 	int 	opt;
 	int 	index;
 
-	/* only support HIDRAW here */
+	/* default interface, can be changed by -i */
 	pparam->interface_num = INTERFACE_HIDRAW;
 
 	while ((opt = getopt_long(argc, argv, WDT_UTIL_GETOPTS, long_options, &index)) != -1) {
@@ -155,7 +158,26 @@ int parse_args(int argc, char* argv[], EXEC_PARAM* pparam)
 				pparam->argus |= OPTION_INFO;
 				break;				
 			case 'i':
+				if (strcmp(optarg, "hidraw") == 0)
+					pparam->interface_num = INTERFACE_HIDRAW;
+				else if (strcmp(optarg, "i2c") == 0)
+					pparam->interface_num = INTERFACE_I2C;
+				else {
+					fprintf(stderr, "Unknown interface: %s (should be hidraw or i2c)\n", optarg);
+					exit(1);
+				}
 				break;
+			case 'a': {
+				char *end = NULL;
+				unsigned long addr = strtoul(optarg, &end, 16);
+
+				if (end == optarg || *end != '\0' || addr < 0x03 || addr > 0x77) {
+					fprintf(stderr, "Invalid i2c slave address: %s\n", optarg);
+					exit(1);
+				}
+				pparam->i2c_address = (UINT32) addr;
+				break;
+			}
 			case 'r':
 				pparam->argus |= OPTION_RESET;
 				break;
@@ -165,6 +187,11 @@ int parse_args(int argc, char* argv[], EXEC_PARAM* pparam)
 				break;
 
 		}
+	}
+
+	if (pparam->i2c_address && pparam->interface_num != INTERFACE_I2C) {
+		fprintf(stderr, "Option -a needs -i i2c\n");
+		exit(1);
 	}
 
 	if (optind != argc) {

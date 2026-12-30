@@ -23,10 +23,14 @@
 
 #define WDT_SS_API_VERSION_MAJOR 1
 #define WDT_SS_API_VERSION_MINOR 0
-#define WDT_SS_API_VERSION_PATCH 4
+#define WDT_SS_API_VERSION_PATCH 5
 
 #define WDT_SS_API_VERSION \
     ((WDT_SS_API_VERSION_MAJOR << 16) | (WDT_SS_API_VERSION_MINOR << 8) | WDT_SS_API_VERSION_PATCH)
+
+/* interfaces for wdt_ss_set_interface() */
+#define WDT_SS_INTERFACE_HIDRAW 0
+#define WDT_SS_INTERFACE_I2C    1
 
 #ifdef __cplusplus
 extern "C" {
@@ -41,6 +45,28 @@ extern "C" {
  */
 __attribute__((visibility("default")))
 int wdt_ss_get_api_version(void);
+
+/**
+ * \brief        Selects the interface used to access the Wedia Touch controller.
+ * \details      The setting is process-wide and applies to all subsequent API calls.
+ *               WDT_SS_INTERFACE_HIDRAW is used if this function is never called.
+ *               WDT_SS_INTERFACE_I2C requires the i2c-dev kernel module (/dev/i2c-N).
+ * \param intf   WDT_SS_INTERFACE_HIDRAW or WDT_SS_INTERFACE_I2C.
+ * \return       Zero on success, non-zero if the interface is not supported.
+ */
+__attribute__((visibility("default")))
+int wdt_ss_set_interface(int intf);
+
+/**
+ * \brief        Selects the I2C device if there is more than one on the system.
+ * \details      The setting is process-wide and only used with WDT_SS_INTERFACE_I2C.
+ *               API calls fail if multiple devices match the setting.
+ * \param path   The i2c-dev path, ex: "/dev/i2c-7". NULL to scan all of the buses.
+ * \param address The 7-bit slave address, ex: 0x2c. 0 to use the address found by the scan.
+ * \return       Zero on success, non-zero if the path or the address is invalid.
+ */
+__attribute__((visibility("default")))
+int wdt_ss_set_i2c_device(const char* path, unsigned int address);
 
 /**
  * \brief        Updates the Wedia Touch controller firmware.
